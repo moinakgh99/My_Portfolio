@@ -1,0 +1,540 @@
+/* ================= EXPERIENCE CARD DECK =================
+   Uses the site tokens from variables.css (--surface, --accent, --mono …).
+   Motion is spring-driven from JS; this file only holds the look.
+
+   hover mode  → .xp-fan   : a hand of portrait cards (desktop)
+   swipe mode  → .xp-deck  : a swipeable stack (touch / small screens)
+   ======================================================================= */
+
+.xp-sub {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  margin-bottom: 2.4rem;
+}
+
+/* the site sets text-align:center on #root; cards must read left-aligned */
+.xp-fan,
+.xp-deck,
+.xp-card {
+  text-align: left;
+}
+
+/* ── counter + hint row ───────────────────────────────────────────────── */
+.xp-meta {
+  max-width: 780px;
+  margin: 0 auto 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.xp-count b {
+  color: var(--accent);
+  font-weight: 400;
+}
+.xp-hint {
+  animation: fadeIn 0.35s var(--ease);
+}
+
+/* ── card (shared) ────────────────────────────────────────────────────── */
+.xp-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: linear-gradient(165deg, var(--surface2), var(--surface) 60%);
+  border: 1px solid var(--border);
+  box-shadow:
+    -6px 0 14px -6px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  transition: border-color 0.35s var(--ease);
+}
+
+/* depth shadow, faded in with the pull (opacity only → cheap) */
+.xp-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 34px 60px -14px rgba(0, 0, 0, 0.75),
+    0 12px 26px rgba(0, 0, 0, 0.45);
+  opacity: var(--lift, 0);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* dim veil for the cards left behind */
+.xp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.xp-card[data-active="true"] {
+  border-color: rgba(0, 245, 196, 0.42);
+}
+
+/* cursor-following shine, visible only on the pulled card */
+.xp-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 255, 255, 0.07),
+    rgba(0, 245, 196, 0.03) 40%,
+    transparent 65%
+  );
+  opacity: var(--lift, 0);
+}
+
+/* printed-card details: a fine inner frame and a lit top edge */
+.xp-frame {
+  position: absolute;
+  inset: 7px;
+  z-index: 0;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.xp-card {
+  background-image:
+    linear-gradient(90deg, transparent 8%, rgba(0, 245, 196, 0.35) 50%, transparent 92%),
+    linear-gradient(165deg, var(--surface2), var(--surface) 60%);
+  background-size: 100% 1px, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: top, 0 0;
+}
+
+/* invisible button that makes the card keyboard-reachable */
+.xp-toggle {
+  position: absolute;
+  inset: -1px;
+  z-index: 4;
+  width: calc(100% + 2px);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  pointer-events: none; /* mouse clicks are handled by the deck */
+}
+.xp-toggle:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 3px;
+}
+
+/* ── face ─────────────────────────────────────────────────────────────── */
+.xp-face {
+  position: relative;
+  z-index: 1;
+}
+.xp-num {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+/* playing-card "suit" under the rank */
+.xp-num::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 7px 0 0 2px;
+  background: var(--accent);
+  opacity: 0.8;
+  transform: rotate(45deg);
+}
+.xp-org {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--text);
+}
+.xp-role {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+.xp-period {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+/* faint oversized index, like the project cards */
+.xp-big {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.3rem;
+  z-index: 0;
+  font-family: var(--sans);
+  font-size: 6.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.025);
+  user-select: none;
+  pointer-events: none;
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -8px), 0);
+  transition: transform 0.35s var(--ease), color 0.4s var(--ease);
+}
+.xp-card[data-active="true"] .xp-big {
+  color: rgba(123, 97, 255, 0.07);
+}
+
+/* ── details ──────────────────────────────────────────────────────────── */
+.xp-place {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--accent2);
+  margin-bottom: 0.65rem;
+}
+.xp-desc {
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: #94a3b8;
+  margin-bottom: 0.9rem;
+}
+.xp-points {
+  margin-bottom: 0.4rem;
+}
+.xp-points li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: #94a3b8;
+}
+.xp-points li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  opacity: 0.7;
+}
+.xp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xp-tags .tl-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.xp-cta {
+  display: inline-block;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.xp-cta i {
+  display: inline-block;
+  font-style: normal;
+  transition: transform 0.35s var(--ease);
+}
+.xp-card[data-active="true"] .xp-cta i {
+  transform: translateX(4px);
+}
+
+/* ======================================================================
+   HOVER MODE — the fan
+   ====================================================================== */
+.xp-fan {
+  position: relative;
+  isolation: isolate; /* card z-indexes never compete with the navbar */
+  max-width: 1000px;
+  margin: 0 auto;
+}
+/* a faint pool of light behind the hand */
+.xp-fan::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 78%;
+  height: 80%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(123, 97, 255, 0.10), transparent 62%),
+    radial-gradient(ellipse at 50% 80%, rgba(0, 245, 196, 0.06), transparent 60%);
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: -1;
+}
+.xp-fan-inner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--xp-wrap-w);
+  margin-left: calc(var(--xp-wrap-w) / -2);
+  transform-origin: 50% 0;
+}
+
+/* the hand sways a hair, as if it were being held */
+.xp-sway {
+  position: absolute;
+  inset: 0;
+  animation: xp-hold 9s ease-in-out infinite;
+}
+@keyframes xp-hold {
+  0%, 100% { transform: rotate(-0.45deg) translateY(0); }
+  50%      { transform: rotate(0.45deg) translateY(-3px); }
+}
+
+/* soft shadow where the fingers would be */
+.xp-grip {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--xp-top) + var(--xp-h) - 28px);
+  width: 360px;
+  height: 70px;
+  margin-left: -180px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.xp-fan .xp-slot {
+  position: absolute;
+  top: var(--xp-top);
+  left: calc((var(--xp-wrap-w) - var(--xp-w)) / 2);
+  width: var(--xp-w);
+  height: var(--xp-h);
+  transform-origin: 50% calc(100% + var(--xp-drop));
+  will-change: transform;
+}
+.xp-fan .xp-card {
+  will-change: transform;
+}
+
+/* natural height is measured from the face, so it must not be stretched */
+.xp-fan .xp-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+.xp-fan .xp-strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "num period"
+    "head head";
+  row-gap: 0.9rem;
+}
+.xp-fan .xp-num {
+  grid-area: num;
+}
+.xp-fan .xp-period {
+  grid-area: period;
+  padding-top: 3px;
+}
+.xp-fan .xp-heading {
+  grid-area: head;
+}
+/* at rest only the corner index shows; the rest arrives with the pull */
+.xp-fan .xp-period,
+.xp-fan .xp-heading,
+.xp-fan .xp-details {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s var(--ease), transform 0.3s var(--ease);
+}
+.xp-fan .xp-card[data-active="true"] .xp-period,
+.xp-fan .xp-card[data-active="true"] .xp-heading,
+.xp-fan .xp-card[data-active="true"] .xp-details {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s var(--ease) 0.08s, transform 0.45s var(--ease) 0.08s;
+}
+.xp-fan .xp-details {
+  padding-top: 0.9rem;
+  pointer-events: none;
+}
+
+/* spine label that runs down the visible edge of a resting card */
+.xp-vert {
+  position: absolute;
+  left: 1.05rem;
+  top: 4.4rem;
+  z-index: 1;
+  max-height: 56%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  transition: opacity 0.25s var(--ease);
+}
+.xp-fan .xp-card[data-active="true"] .xp-vert {
+  opacity: 0;
+}
+
+/* ======================================================================
+   SWIPE MODE — touch / small screens
+   ====================================================================== */
+.xp-deck {
+  position: relative;
+  isolation: isolate;
+}
+.xp-deck[data-mode="swipe"] {
+  display: grid;
+  max-width: 460px;
+  margin: 0 auto;
+  padding-top: 26px; /* room for the cards peeking out above */
+}
+.xp-deck[data-mode="swipe"] .xp-slot {
+  grid-area: 1 / 1;
+  position: relative;
+}
+.xp-card[data-mode="swipe"] {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.xp-card[data-mode="swipe"] .xp-vert {
+  display: none;
+}
+.xp-card[data-mode="swipe"] .xp-face {
+  padding-bottom: 1.5rem;
+}
+.xp-card[data-mode="swipe"] .xp-strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "num period"
+    "head head";
+  row-gap: 0.7rem;
+  padding: 1.25rem 1.25rem 0;
+}
+.xp-card[data-mode="swipe"] .xp-num {
+  grid-area: num;
+}
+.xp-card[data-mode="swipe"] .xp-period {
+  grid-area: period;
+  padding-top: 3px;
+}
+.xp-card[data-mode="swipe"] .xp-heading {
+  grid-area: head;
+}
+.xp-card[data-mode="swipe"] .xp-org {
+  font-size: 1rem;
+}
+.xp-card[data-mode="swipe"] .xp-role {
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+}
+.xp-card[data-mode="swipe"] .xp-details {
+  padding: 1.1rem 1.25rem 0;
+}
+.xp-card[data-mode="swipe"] .xp-desc {
+  font-size: 0.84rem;
+}
+.xp-card[data-mode="swipe"] .xp-big {
+  font-size: 5.5rem;
+  transform: none;
+}
+
+.xp-controls {
+  max-width: 460px;
+  margin: 1.5rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+.xp-nav {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.xp-nav:active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0, 245, 196, 0.05);
+}
+.xp-nav:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 3px;
+}
+.xp-swipe-hint {
+  max-width: 460px;
+  margin: 1rem auto 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  opacity: 0.7;
+}
+
+.xp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-hint { animation: none; }
+  .xp-sway { animation: none; }
+  .xp-big { transform: none; transition: none; }
+  .xp-fan .xp-period,
+  .xp-fan .xp-heading,
+  .xp-fan .xp-details,
+  .xp-fan .xp-card[data-active="true"] .xp-period,
+  .xp-fan .xp-card[data-active="true"] .xp-heading,
+  .xp-fan .xp-card[data-active="true"] .xp-details {
+    transform: none;
+    transition: opacity 0.15s linear;
+  }
+}
