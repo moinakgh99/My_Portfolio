@@ -1,0 +1,85 @@
+.mb-btn {
+  position: relative;
+  height: 58px;
+  padding: 1px;
+  overflow: hidden;
+  background: rgba(168, 85, 247, 0.18); /* faint static outline under the moving glow */
+  border: none;
+  color: #fff;
+  font-family: var(--mono, monospace);
+  cursor: none; /* the portfolio uses its own custom cursor */
+  box-shadow: 0 0 42px rgba(168, 85, 247, 0.35);
+  transition: box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.mb-btn:hover {
+  box-shadow: 0 0 64px rgba(168, 85, 247, 0.6);
+  transform: translateY(-2px);
+}
+
+.mb-track {
+  position: absolute;
+  inset: 0;
+}
+
+.mb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mb-glow-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-block;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.mb-glow {
+  width: 96px;
+  height: 96px;
+  opacity: 1;
+  background: radial-gradient(#f0e6ff 25%, #a855f7 45%, transparent 68%);
+}
+
+.mb-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 2.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 9, 26, 0.88);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  font-size: 0.85rem;
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+  transition: background 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.mb-btn:hover .mb-inner {
+  background: rgba(46, 26, 82, 0.85);
+  letter-spacing: 0.3em;
+}
+
+.mb-arrow {
+  color: #00f5c4;
+  transition: transform 0.3s ease;
+}
+
+.mb-btn:hover .mb-arrow {
+  transform: translateX(5px);
+}
+
+.mb-btn:focus-visible {
+  outline: 2px solid #00f5c4;
+  outline-offset: 3px;
+}

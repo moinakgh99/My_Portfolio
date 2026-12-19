@@ -8,6 +8,7 @@ import Experience from "./components/Experience";
 import Resume from "./components/Resume";
 import Contact from "./components/Contact";
 import AudioPlayer from "./components/AudioPlayer";
+import IntroScreen from "./components/intro/IntroScreen";
 
 import {
   initCursor,
@@ -37,6 +38,7 @@ function App() {
       <Resume />
       <Contact />
       <AudioPlayer />
+      <IntroScreen />
     </>
   );
 }
