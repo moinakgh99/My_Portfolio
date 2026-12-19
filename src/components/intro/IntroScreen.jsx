@@ -341,8 +341,7 @@ export default function IntroScreen({ onComplete }) {
           <span className="intro-rule" aria-hidden="true" />
 
           <p className="intro-subtitle">
-            Developer <span className="intro-sep">|</span> AI &amp; ML
-            Enthusiast
+            Software Developer <span className="intro-sep">|</span> MERN Enthusiast
           </p>
 
           <div className="intro-action">
